@@ -452,6 +452,106 @@ a {
   margin: 0;
 }
 
+.confirmation-demo-note {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.65rem;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Order history & backend status */
+.orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.orders-header h2 {
+  font-size: 1.45rem;
+}
+
+.status-banner {
+  font-size: 0.88rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--color-border);
+}
+
+.status-banner-demo {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.status-banner-live {
+  background-color: var(--color-surface);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.orders-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.order-history-item {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+}
+
+.order-history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.order-meta {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.order-status-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius);
+  background-color: var(--color-surface-muted);
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.order-history-items {
+  font-size: 0.94rem;
+  margin-bottom: 0.35rem;
+}
+
+.order-history-notes {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.order-history-total {
+  font-weight: 600;
+  font-size: 0.94rem;
+  margin: 0;
+}
+
 /* Footer */
 .site-footer {
   padding: 1.75rem 0;
@@ -470,7 +570,9 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .cart-row {
+  .cart-row,
+  .orders-header,
+  .order-history-top {
     flex-direction: column;
     align-items: flex-start;
   }

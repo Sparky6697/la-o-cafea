@@ -4,6 +4,7 @@ function OrderForm({
   cart,
   currency,
   lastOrder,
+  isSubmitting,
   onUpdateQuantity,
   onRemoveItem,
   onSubmitOrder,
@@ -18,10 +19,11 @@ function OrderForm({
     0
   );
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const trimmedName = customerName.trim();
+    const trimmedNotes = notes.trim();
 
     if (cart.length === 0) {
       setError('Adaugă cel puțin un produs din meniu înainte să trimiți comanda.');
@@ -33,13 +35,15 @@ function OrderForm({
       return;
     }
 
-    if (notes.trim().length >150)
-    {setError('Observatiile pot avea maxim 150 de caractere')}
+    if (trimmedNotes.length > 150) {
+      setError('Observațiile pot avea maxim 150 de caractere.');
+      return;
+    }
 
     setError('');
-    onSubmitOrder({
+    await onSubmitOrder({
       customerName: trimmedName,
-      notes: notes.trim(),
+      notes: trimmedNotes,
       items: cart,
       total,
     });
@@ -74,6 +78,12 @@ function OrderForm({
               Mulțumim, <strong>{lastOrder.customerName}</strong>! Comanda ta a
               fost înregistrată.
             </p>
+            {lastOrder.isDemo && (
+              <p className="confirmation-demo-note">
+                Serverul backend nu este conectat — comanda a fost salvată în
+                modul demo local.
+              </p>
+            )}
             <ul className="confirmation-items">
               {lastOrder.items.map((item) => (
                 <li key={item.productId}>
@@ -181,12 +191,14 @@ function OrderForm({
             <div className="form-field">
               <label htmlFor="orderNotes">Observații (opțional)</label>
               <textarea
+              
                 id="orderNotes"
                 rows="3"
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 placeholder="Ex: fără zahăr, lapte de ovăz, ridicare la 10:30"
               />
+              <small className="order-meta">{notes.length}/150 caractere</small>
             </div>
 
             {error && (
@@ -195,8 +207,14 @@ function OrderForm({
               </p>
             )}
 
-            <button type="submit" className="btn btn-full">
-              Trimite comanda ({total} {currency})
+            <button
+              type="submit"
+              className="btn btn-full"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? 'Se trimite comanda...'
+                : `Trimite comanda (${total} ${currency})`}
             </button>
           </form>
         </div>

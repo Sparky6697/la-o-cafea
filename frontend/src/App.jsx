@@ -1,14 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { siteConfig } from './config/site';
+import {
+  clearDemoOrders,
+  createOrder,
+  fetchOrders,
+} from './services/ordersApi';
 import Header from './components/Header';
 import MenuSection from './components/MenuSection';
 import OrderForm from './components/OrderForm';
+import OrderList from './components/OrderList';
 
 function App() {
   const [cart, setCart] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [lastOrder, setLastOrder] = useState(null);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    async function loadOrders() {
+      const result = await fetchOrders();
+      setOrders(result.orders);
+      setIsDemoMode(result.isDemo);
+      setIsLoadingOrders(false);
+    }
+
+    loadOrders();
+  }, []);
 
   function handleAddItem(product) {
     setCart((currentCart) => {
@@ -54,17 +75,21 @@ function App() {
     );
   }
 
-  function handleSubmitOrder(orderPayload) {
-    // Stage 3 will send this payload to POST /api/orders with localStorage fallback
-    const createdOrder = {
-      id: Date.now(),
-      ...orderPayload,
-      status: 'RECEIVED',
-      createdAt: new Date().toISOString(),
-    };
+  async function handleSubmitOrder(orderPayload) {
+    setIsSubmitting(true);
+    const result = await createOrder(orderPayload);
 
-    setLastOrder(createdOrder);
+    setLastOrder({ ...result.order, isDemo: result.isDemo });
+    setOrders((currentOrders) => [result.order, ...currentOrders]);
+    setIsDemoMode(result.isDemo);
     setCart([]);
+    setIsSubmitting(false);
+  }
+
+  function handleClearDemoOrders() {
+    clearDemoOrders();
+    setOrders([]);
+    setLastOrder(null);
   }
 
   return (
@@ -83,10 +108,19 @@ function App() {
           cart={cart}
           currency={siteConfig.currency}
           lastOrder={lastOrder}
+          isSubmitting={isSubmitting}
           onUpdateQuantity={handleUpdateQuantity}
           onRemoveItem={handleRemoveItem}
           onSubmitOrder={handleSubmitOrder}
           onClearConfirmation={() => setLastOrder(null)}
+        />
+
+        <OrderList
+          orders={orders}
+          currency={siteConfig.currency}
+          isLoading={isLoadingOrders}
+          isDemo={isDemoMode}
+          onClearDemoOrders={handleClearDemoOrders}
         />
       </main>
 
