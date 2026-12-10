@@ -1,9 +1,9 @@
 # La o cafea
 
-Site de cafenea pentru proiectul de la OSFIIR IT.
-Frontend in `/frontend` cu React si Vite. Backend in `/backend` cu Spring Boot.
+Site de cafenea pentru OSFIIR IT.
+Frontend in `/frontend` (React + Vite), backend in `/backend` (Spring Boot).
 
-## Pornire frontend
+## Setup frontend
 
 ```bash
 cd frontend
@@ -11,27 +11,19 @@ npm install
 npm run dev
 ```
 
-Pe PowerShell daca nu merge `npm`, folosesti `npm.cmd install` si `npm.cmd run dev`.
-Porneste pe `http://localhost:5173`.
+Ruleaza pe `http://localhost:5173`. Daca nu e pornit backend-ul, comenzile se salveaza in `localStorage`.
 
-Daca backend-ul nu e pornit, comenzile se salveaza local in `localStorage`.
+## API
 
-Unde se modifica datele si culorile:
-- `frontend/src/config/site.js` pentru nume, program, adresa, produse si preturi
-- `frontend/src/styles/theme.css` pentru culori si fonturi
+URL-ul default e `http://localhost:8080` (sau `VITE_API_URL` din `frontend/.env`). Pe backend trebuie permis CORS pentru `http://localhost:5173`.
 
-## API backend
-
-Base URL implicit este `http://localhost:8080`, sau din `VITE_API_URL` in `frontend/.env`.
-Trebuie activat CORS pe `http://localhost:5173`, de exemplu `@CrossOrigin(origins = "http://localhost:5173")`.
-
-### POST /api/orders
+### `POST /api/orders`
 
 Request:
 ```json
 {
-  "customerName": "Ana Popescu",
-  "notes": "Fara zahar, lapte de ovaz",
+  "customerName": "Andrei",
+  "notes": "fara zahar",
   "items": [
     {
       "productId": "cappuccino",
@@ -44,12 +36,12 @@ Request:
 }
 ```
 
-Response 201:
+Response (`201`):
 ```json
 {
   "id": 1,
-  "customerName": "Ana Popescu",
-  "notes": "Fara zahar, lapte de ovaz",
+  "customerName": "Andrei",
+  "notes": "fara zahar",
   "items": [
     {
       "productId": "cappuccino",
@@ -60,10 +52,10 @@ Response 201:
   ],
   "total": 30,
   "status": "RECEIVED",
-  "createdAt": "2026-12-10T18:30:00Z"
+  "createdAt": "2026-12-09T14:22:10Z"
 }
 ```
 
-### GET /api/orders
+### `GET /api/orders`
 
-Returneaza o lista JSON cu comenzi in formatul de mai sus, status 200.
+Intoarce lista cu comenzile in formatul de mai sus (`200`).
