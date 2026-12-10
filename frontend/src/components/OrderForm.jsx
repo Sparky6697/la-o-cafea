@@ -2,17 +2,17 @@ import { useState } from 'react';
 
 function OrderForm({
   cart,
+  orders,
+  isDemo,
   currency,
-  lastOrder,
-  isSubmitting,
-  onUpdateQuantity,
+  onChangeQty,
   onRemoveItem,
-  onSubmitOrder,
-  onClearConfirmation,
+  onSendOrder,
 }) {
   const [customerName, setCustomerName] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
+  const [confirmation, setConfirmation] = useState('');
 
   const total = cart.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -22,31 +22,37 @@ function OrderForm({
   async function handleSubmit(event) {
     event.preventDefault();
 
-    const trimmedName = customerName.trim();
-    const trimmedNotes = notes.trim();
-
     if (cart.length === 0) {
-      setError('Adaugă cel puțin un produs din meniu înainte să trimiți comanda.');
+      setError('Adaugă cel puțin un produs din meniu.');
       return;
     }
 
-    if (trimmedName.length < 2) {
+    if (customerName.trim().length < 2) {
       setError('Introdu numele tău (minim 2 caractere).');
       return;
     }
 
-    if (trimmedNotes.length > 150) {
+    if (notes.trim().length > 150) {
       setError('Observațiile pot avea maxim 150 de caractere.');
       return;
     }
 
     setError('');
-    await onSubmitOrder({
-      customerName: trimmedName,
-      notes: trimmedNotes,
+
+    const result = await onSendOrder({
+      customerName: customerName.trim(),
+      notes: notes.trim(),
       items: cart,
       total,
     });
+
+    if (result.isDemo) {
+      setConfirmation(
+        'Serverul backend nu este conectat — comanda a fost salvată în modul demo local.'
+      );
+    } else {
+      setConfirmation('Comanda a fost trimisă către server.');
+    }
 
     setCustomerName('');
     setNotes('');
@@ -62,44 +68,9 @@ function OrderForm({
           </p>
         </div>
 
-        {lastOrder && (
-          <div className="order-confirmation" role="status">
-            <div className="order-confirmation-header">
-              <h3>Comandă confirmată (#{lastOrder.id})</h3>
-              <button
-                type="button"
-                className="btn-link"
-                onClick={onClearConfirmation}
-              >
-                Închide
-              </button>
-            </div>
-            <p>
-              Mulțumim, <strong>{lastOrder.customerName}</strong>! Comanda ta a
-              fost înregistrată.
-            </p>
-            {lastOrder.isDemo && (
-              <p className="confirmation-demo-note">
-                Serverul backend nu este conectat — comanda a fost salvată în
-                modul demo local.
-              </p>
-            )}
-            <ul className="confirmation-items">
-              {lastOrder.items.map((item) => (
-                <li key={item.productId}>
-                  {item.quantity} x {item.name} — {item.unitPrice * item.quantity}{' '}
-                  {currency}
-                </li>
-              ))}
-            </ul>
-            {lastOrder.notes && (
-              <p className="confirmation-notes">
-                Observații: {lastOrder.notes}
-              </p>
-            )}
-            <p className="confirmation-total">
-              Total: {lastOrder.total} {currency}
-            </p>
+        {confirmation && (
+          <div className="order-confirmation">
+            <p>{confirmation}</p>
           </div>
         )}
 
@@ -109,8 +80,7 @@ function OrderForm({
 
             {cart.length === 0 ? (
               <p className="empty-state">
-                Nu ai selectat încă niciun produs. Apasă „Adaugă” pe orice
-                produs din meniu.
+                Nu ai selectat niciun produs încă. Apasă „Adaugă” din meniu.
               </p>
             ) : (
               <>
@@ -129,8 +99,7 @@ function OrderForm({
                           <button
                             type="button"
                             className="qty-btn"
-                            aria-label={`Scade cantitatea pentru ${item.name}`}
-                            onClick={() => onUpdateQuantity(item.productId, -1)}
+                            onClick={() => onChangeQty(item.productId, -1)}
                           >
                             -
                           </button>
@@ -138,8 +107,7 @@ function OrderForm({
                           <button
                             type="button"
                             className="qty-btn"
-                            aria-label={`Crește cantitatea pentru ${item.name}`}
-                            onClick={() => onUpdateQuantity(item.productId, 1)}
+                            onClick={() => onChangeQty(item.productId, 1)}
                           >
                             +
                           </button>
@@ -162,7 +130,7 @@ function OrderForm({
                 </ul>
 
                 <div className="cart-total">
-                  <span>Total de plată</span>
+                  <span>Total</span>
                   <strong>
                     {total} {currency}
                   </strong>
@@ -171,7 +139,7 @@ function OrderForm({
             )}
           </div>
 
-          <form className="order-card" onSubmit={handleSubmit} noValidate>
+          <form className="order-card" onSubmit={handleSubmit}>
             <h3>Detalii comandă</h3>
 
             <div className="form-field">
@@ -180,10 +148,7 @@ function OrderForm({
                 id="customerName"
                 type="text"
                 value={customerName}
-                onChange={(event) => {
-                  setCustomerName(event.target.value);
-                  if (error) setError('');
-                }}
+                onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Ex: Andrei Popescu"
               />
             </div>
@@ -191,32 +156,58 @@ function OrderForm({
             <div className="form-field">
               <label htmlFor="orderNotes">Observații (opțional)</label>
               <textarea
-              
                 id="orderNotes"
                 rows="3"
                 value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                placeholder="Ex: fără zahăr, lapte de ovăz, ridicare la 10:30"
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Ex: fără zahăr, lapte de ovăz"
               />
               <small className="order-meta">{notes.length}/150 caractere</small>
             </div>
 
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
+            {error && <p className="form-error">{error}</p>}
 
-            <button
-              type="submit"
-              className="btn btn-full"
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? 'Se trimite comanda...'
-                : `Trimite comanda (${total} ${currency})`}
+            <button type="submit" className="btn btn-full">
+              Trimite comanda ({total} {currency})
             </button>
           </form>
+        </div>
+
+        <div className="orders-block">
+          <h3>Comenzi trimise ({orders.length})</h3>
+          {isDemo && (
+            <p className="status-banner status-banner-demo">
+              Mod demo local (backend-ul nu este pornit; comenzile rămân în
+              localStorage).
+            </p>
+          )}
+
+          {orders.length === 0 ? (
+            <p className="empty-state">Nu există comenzi trimise încă.</p>
+          ) : (
+            <ul className="orders-list">
+              {orders.map((order) => (
+                <li key={order.id} className="order-history-item">
+                  <div className="order-history-top">
+                    <strong>{order.customerName}</strong>
+                    <span>
+                      {order.total} {currency}
+                    </span>
+                  </div>
+                  <p className="order-history-items">
+                    {order.items
+                      .map((item) => `${item.quantity} x ${item.name}`)
+                      .join(', ')}
+                  </p>
+                  {order.notes && (
+                    <p className="order-history-notes">
+                      Observații: {order.notes}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>

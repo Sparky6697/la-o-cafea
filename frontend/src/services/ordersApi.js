@@ -1,72 +1,42 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:8080'
-).replace(/\/$/, '');
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const STORAGE_KEY = 'cafe_orders';
 
-const STORAGE_KEY = 'cafe_demo_orders';
+function loadLocalOrders() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return saved ? JSON.parse(saved) : [];
+}
 
-function readLocalOrders() {
+export async function getOrders() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const res = await fetch(`${API_URL}/api/orders`);
+    if (!res.ok) throw new Error('Backend error');
+    const data = await res.json();
+    return { orders: data, isDemo: false };
   } catch {
-    return [];
+    return { orders: loadLocalOrders(), isDemo: true };
   }
 }
 
-function writeLocalOrders(orders) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-}
-
-export async function fetchOrders() {
+export async function sendOrder(order) {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/orders`);
-
-    if (!response.ok) {
-      throw new Error(`Server responded with status ${response.status}`);
-    }
-
-    const data = await response.json();
-    const orders = Array.isArray(data) ? data : [];
-    return { orders, isDemo: false };
-  } catch {
-    // Fallback to localStorage when the Spring Boot backend is not running
-    return { orders: readLocalOrders(), isDemo: true };
-  }
-}
-
-export async function createOrder(orderPayload) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/orders`, {
+    const res = await fetch(`${API_URL}/api/orders`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(orderPayload),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order),
     });
-
-    if (!response.ok) {
-      throw new Error(`Server responded with status ${response.status}`);
-    }
-
-    const createdOrder = await response.json();
-    return { order: createdOrder, isDemo: false };
+    if (!res.ok) throw new Error('Backend error');
+    const savedOrder = await res.json();
+    return { order: savedOrder, isDemo: false };
   } catch {
     const demoOrder = {
       id: Date.now(),
-      ...orderPayload,
+      ...order,
       status: 'RECEIVED',
       createdAt: new Date().toISOString(),
     };
 
-    const existing = readLocalOrders();
-    writeLocalOrders([demoOrder, ...existing]);
-
+    const current = loadLocalOrders();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([demoOrder, ...current]));
     return { order: demoOrder, isDemo: true };
   }
-}
-
-export function clearDemoOrders() {
-  localStorage.removeItem(STORAGE_KEY);
 }

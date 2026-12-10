@@ -1,95 +1,70 @@
 import { useEffect, useState } from 'react';
 import { siteConfig } from './config/site';
-import {
-  clearDemoOrders,
-  createOrder,
-  fetchOrders,
-} from './services/ordersApi';
+import { getOrders, sendOrder } from './services/ordersApi';
 import Header from './components/Header';
 import MenuSection from './components/MenuSection';
 import OrderForm from './components/OrderForm';
-import OrderList from './components/OrderList';
 
 function App() {
   const [cart, setCart] = useState([]);
   const [orders, setOrders] = useState([]);
-  const [lastOrder, setLastOrder] = useState(null);
-  const [isDemoMode, setIsDemoMode] = useState(false);
-  const [isLoadingOrders, setIsLoadingOrders] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDemo, setIsDemo] = useState(false);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
-    async function loadOrders() {
-      const result = await fetchOrders();
+    getOrders().then((result) => {
       setOrders(result.orders);
-      setIsDemoMode(result.isDemo);
-      setIsLoadingOrders(false);
-    }
-
-    loadOrders();
+      setIsDemo(result.isDemo);
+    });
   }, []);
 
   function handleAddItem(product) {
-    setCart((currentCart) => {
-      const existing = currentCart.find(
-        (item) => item.productId === product.id
-      );
+    const existing = cart.find((item) => item.productId === product.id);
 
-      if (existing) {
-        return currentCart.map((item) =>
+    if (existing) {
+      setCart(
+        cart.map((item) =>
           item.productId === product.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
-        );
-      }
-
-      return [
-        ...currentCart,
+        )
+      );
+    } else {
+      setCart([
+        ...cart,
         {
           productId: product.id,
           name: product.name,
           unitPrice: product.price,
           quantity: 1,
         },
-      ];
-    });
+      ]);
+    }
   }
 
-  function handleUpdateQuantity(productId, delta) {
-    setCart((currentCart) =>
-      currentCart
-        .map((item) =>
-          item.productId === productId
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
+  function handleChangeQty(productId, delta) {
+    const updated = cart
+      .map((item) =>
+        item.productId === productId
+          ? { ...item, quantity: item.quantity + delta }
+          : item
+      )
+      .filter((item) => item.quantity > 0);
+
+    setCart(updated);
   }
 
   function handleRemoveItem(productId) {
-    setCart((currentCart) =>
-      currentCart.filter((item) => item.productId !== productId)
-    );
+    setCart(cart.filter((item) => item.productId !== productId));
   }
 
-  async function handleSubmitOrder(orderPayload) {
-    setIsSubmitting(true);
-    const result = await createOrder(orderPayload);
-
-    setLastOrder({ ...result.order, isDemo: result.isDemo });
-    setOrders((currentOrders) => [result.order, ...currentOrders]);
-    setIsDemoMode(result.isDemo);
+  async function handleSendOrder(orderData) {
+    const result = await sendOrder(orderData);
+    setOrders([result.order, ...orders]);
+    setIsDemo(result.isDemo);
     setCart([]);
-    setIsSubmitting(false);
-  }
-
-  function handleClearDemoOrders() {
-    clearDemoOrders();
-    setOrders([]);
-    setLastOrder(null);
+    return result;
   }
 
   return (
@@ -106,21 +81,12 @@ function App() {
 
         <OrderForm
           cart={cart}
-          currency={siteConfig.currency}
-          lastOrder={lastOrder}
-          isSubmitting={isSubmitting}
-          onUpdateQuantity={handleUpdateQuantity}
-          onRemoveItem={handleRemoveItem}
-          onSubmitOrder={handleSubmitOrder}
-          onClearConfirmation={() => setLastOrder(null)}
-        />
-
-        <OrderList
           orders={orders}
+          isDemo={isDemo}
           currency={siteConfig.currency}
-          isLoading={isLoadingOrders}
-          isDemo={isDemoMode}
-          onClearDemoOrders={handleClearDemoOrders}
+          onChangeQty={handleChangeQty}
+          onRemoveItem={handleRemoveItem}
+          onSendOrder={handleSendOrder}
         />
       </main>
 
