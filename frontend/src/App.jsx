@@ -92,7 +92,7 @@ function App() {
 
       <footer className="site-footer">
         <div className="container">
-          {siteConfig.name} — {siteConfig.address}
+          {siteConfig.name} - {siteConfig.address}
         </div>
       </footer>
     </div>

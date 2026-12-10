@@ -23,17 +23,17 @@ function OrderForm({
     event.preventDefault();
 
     if (cart.length === 0) {
-      setError('Adaugă cel puțin un produs din meniu.');
+      setError('Adauga cel putin un produs din meniu.');
       return;
     }
 
     if (customerName.trim().length < 2) {
-      setError('Introdu numele tău (minim 2 caractere).');
+      setError('Introdu numele (minim 2 caractere).');
       return;
     }
 
     if (notes.trim().length > 150) {
-      setError('Observațiile pot avea maxim 150 de caractere.');
+      setError('Observatiile pot avea maxim 150 de caractere.');
       return;
     }
 
@@ -48,10 +48,10 @@ function OrderForm({
 
     if (result.isDemo) {
       setConfirmation(
-        'Serverul backend nu este conectat — comanda a fost salvată în modul demo local.'
+        'Backend-ul nu este conectat, comanda a fost salvata local (mod demo).'
       );
     } else {
-      setConfirmation('Comanda a fost trimisă către server.');
+      setConfirmation('Comanda a fost trimisa.');
     }
 
     setCustomerName('');
@@ -62,9 +62,9 @@ function OrderForm({
     <section id="comanda" className="page-section">
       <div className="container">
         <div className="section-header">
-          <h2>Comandă</h2>
+          <h2>Comanda</h2>
           <p className="section-subtitle">
-            Verifică produsele alese, completează numele și trimite comanda.
+            Vezi cosul, completeaza numele si detalii.
           </p>
         </div>
 
@@ -80,7 +80,7 @@ function OrderForm({
 
             {cart.length === 0 ? (
               <p className="empty-state">
-                Nu ai selectat niciun produs încă. Apasă „Adaugă” din meniu.
+                Nu ai selectat niciun produs.
               </p>
             ) : (
               <>
@@ -122,7 +122,7 @@ function OrderForm({
                           className="btn-link"
                           onClick={() => onRemoveItem(item.productId)}
                         >
-                          Șterge
+                          Sterge
                         </button>
                       </div>
                     </li>
@@ -140,7 +140,7 @@ function OrderForm({
           </div>
 
           <form className="order-card" onSubmit={handleSubmit}>
-            <h3>Detalii comandă</h3>
+            <h3>Detalii comanda</h3>
 
             <div className="form-field">
               <label htmlFor="customerName">Nume client *</label>
@@ -149,18 +149,18 @@ function OrderForm({
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Ex: Andrei Popescu"
+                placeholder="Ex: Balica Darius"
               />
             </div>
 
             <div className="form-field">
-              <label htmlFor="orderNotes">Observații (opțional)</label>
+              <label htmlFor="orderNotes">Observatii (optional)</label>
               <textarea
                 id="orderNotes"
                 rows="3"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ex: fără zahăr, lapte de ovăz"
+                placeholder="Ex: fara zahar, lapte de ovaz"
               />
               <small className="order-meta">{notes.length}/150 caractere</small>
             </div>
@@ -177,13 +177,12 @@ function OrderForm({
           <h3>Comenzi trimise ({orders.length})</h3>
           {isDemo && (
             <p className="status-banner status-banner-demo">
-              Mod demo local (backend-ul nu este pornit; comenzile rămân în
-              localStorage).
+              Mod demo local.
             </p>
           )}
 
           {orders.length === 0 ? (
-            <p className="empty-state">Nu există comenzi trimise încă.</p>
+            <p className="empty-state">Nu exista comenzi.</p>
           ) : (
             <ul className="orders-list">
               {orders.map((order) => (
@@ -201,7 +200,7 @@ function OrderForm({
                   </p>
                   {order.notes && (
                     <p className="order-history-notes">
-                      Observații: {order.notes}
+                      Observatii: {order.notes}
                     </p>
                   )}
                 </li>

@@ -4,7 +4,8 @@ function Header({ site, cartCount }) {
       <nav className="site-nav">
         <div className="container site-nav-inner">
           <a href="#despre" className="site-brand">
-            {site.name}
+            <span>{site.name}</span>
+            <img src="/logo.jpg" alt="Logo La o cafea" className="site-logo" />
           </a>
           <ul className="site-nav-links">
             <li>
@@ -15,7 +16,7 @@ function Header({ site, cartCount }) {
             </li>
             <li>
               <a href="#comanda">
-                Comandă{cartCount > 0 ? ` (${cartCount})` : ''}
+                Comanda{cartCount > 0 ? ` (${cartCount})` : ''}
               </a>
             </li>
           </ul>
@@ -25,7 +26,10 @@ function Header({ site, cartCount }) {
       <header id="despre" className="hero">
         <div className="container">
           <p className="hero-tagline">{site.tagline}</p>
-          <h1>{site.name}</h1>
+          <h1 className="hero-title">
+            <span>{site.name}</span>
+            <img src="/logo.jpg" alt="Logo La o cafea" className="hero-logo" />
+          </h1>
           <p className="hero-description">{site.description}</p>
 
           <div className="info-grid">
@@ -37,7 +41,7 @@ function Header({ site, cartCount }) {
             </div>
 
             <div className="info-box">
-              <div className="info-label">Adresă</div>
+              <div className="info-label">Adresa</div>
               <p>{site.address}</p>
             </div>
 

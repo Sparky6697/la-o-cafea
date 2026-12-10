@@ -10,7 +10,7 @@ function MenuSection({ items, currency, cart, onAddItem }) {
         <div className="section-header">
           <h2>Meniu</h2>
           <p className="section-subtitle">
-            Alege produsele dorite pentru a le adăuga în comandă.
+            Alege produsele dorite.
           </p>
         </div>
 
@@ -35,7 +35,7 @@ function MenuSection({ items, currency, cart, onAddItem }) {
                     className={qty > 0 ? 'btn' : 'btn btn-secondary'}
                     onClick={() => onAddItem(item)}
                   >
-                    {qty > 0 ? `Adaugă (${qty})` : 'Adaugă'}
+                    {qty > 0 ? `Adauga (${qty})` : 'Adauga'}
                   </button>
                 </div>
               </article>

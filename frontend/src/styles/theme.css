@@ -1,19 +1,19 @@
 /* Change these variables to switch the visual theme of the whole site. */
 :root {
-  --color-bg: #effbf9;
-  --color-surface: #ffffff;
-  --color-surface-muted: #e2f4f4;
-  --color-border: #c9e3e6;
+  --color-bg: #1c130e;
+  --color-surface: #281c15;
+  --color-surface-muted: #35261d;
+  --color-border: #4a3528;
 
-  --color-text: #16253b;
-  --color-text-muted: #4b617a;
+  --color-text: #f3e6d3;
+  --color-text-muted: #bfa992;
 
-  --color-accent: #336cce;
-  --color-accent-hover: #4149c3;
-  --color-accent-text: #ffffff;
+  --color-accent: #d9b991;
+  --color-accent-hover: #ecd2b0;
+  --color-accent-text: #1c130e;
 
-  --color-error: #b83b3b;
-  --color-success: #237a57;
+  --color-error: #e87a70;
+  --color-success: #86c79a;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
