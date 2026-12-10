@@ -1,9 +1,9 @@
 # La o cafea
 
-Site-ul de cafenea pentru proiectul de la OSFIIR IT.
-Eu am facut frontend-ul (`/frontend`, React + Vite, CSS simplu), iar Jamal face backend-ul (`/backend`, Spring Boot).
+Site de cafenea pentru proiectul de la OSFIIR IT.
+Frontend in `/frontend` cu React si Vite. Backend in `/backend` cu Spring Boot.
 
-## Cum se porneste frontend-ul
+## Pornire frontend
 
 ```bash
 cd frontend
@@ -11,24 +11,23 @@ npm install
 npm run dev
 ```
 
-Pe Windows PowerShell daca face figuri `npm`, merge cu `npm.cmd install` si `npm.cmd run dev`.
-Ruleaza pe `http://localhost:5173`.
+Pe PowerShell daca nu merge `npm`, folosesti `npm.cmd install` si `npm.cmd run dev`.
+Porneste pe `http://localhost:5173`.
 
-Daca nu e pornit backend-ul, nu crapa — salveaza comenzile local in `localStorage` ca sa mearga demo-ul.
+Daca backend-ul nu e pornit, comenzile se salveaza local in `localStorage`.
 
-Daca vrea cineva sa schimbe tema sau produsele:
-- textele si meniul sunt in `frontend/src/config/site.js`
-- culorile si fonturile sunt in `frontend/src/styles/theme.css`
+Unde se modifica datele si culorile:
+- `frontend/src/config/site.js` pentru nume, program, adresa, produse si preturi
+- `frontend/src/styles/theme.css` pentru culori si fonturi
 
-## Pentru Jamal (API)
+## API backend
 
-Frontend-ul trimite request-uri la `VITE_API_URL` (daca nu e setat in `frontend/.env`, foloseste `http://localhost:8080`).
+Base URL implicit este `http://localhost:8080`, sau din `VITE_API_URL` in `frontend/.env`.
+Trebuie activat CORS pe `http://localhost:5173`, de exemplu `@CrossOrigin(origins = "http://localhost:5173")`.
 
-Sa ai CORS activat pentru `http://localhost:5173`, gen `@CrossOrigin(origins = "http://localhost:5173")`, altfel blocheaza browser-ul request-urile.
+### POST /api/orders
 
-### `POST /api/orders`
-
-Ce trimite frontend-ul:
+Request:
 ```json
 {
   "customerName": "Ana Popescu",
@@ -45,7 +44,7 @@ Ce trimite frontend-ul:
 }
 ```
 
-Ce astept inapoi (`201`):
+Response 201:
 ```json
 {
   "id": 1,
@@ -65,14 +64,6 @@ Ce astept inapoi (`201`):
 }
 ```
 
-### `GET /api/orders`
+### GET /api/orders
 
-Returneaza un array cu comenzi in acelasi format de mai sus (`200`).
-
-Note rapide pe campuri:
-- `customerName`: string, minim 2 caractere
-- `notes`: optional (poate fi `""`, maxim 150 caractere)
-- `items`: lista cu minim 1 produs (`productId`, `name`, `unitPrice`, `quantity`)
-- `total`: numar (in RON)
-- `status`: `"RECEIVED"` (in UI apare „Primită”)
-- `createdAt`: ISO string (ex. `Instant.now().toString()`)
+Returneaza o lista JSON cu comenzi in formatul de mai sus, status 200.
